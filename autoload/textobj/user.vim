@@ -584,6 +584,11 @@ let s:FUNCTION_IMPL_TABLE = {
 function! s:select_function_wrapper(function_name, spec_name, previous_mode)
   let ORIG_POS = s:gpos_to_spos(getpos('.'))
 
+  " Like motions, select callbacks should start at the cursor before ':'.
+  if a:previous_mode !=# 'o'
+    call cursor(s:gpos_to_spos(s:last_cursor_gpos))
+  endif
+
   let _ = function(a:function_name)()
   if _ is 0
     call s:cancel_selection(a:previous_mode, ORIG_POS)

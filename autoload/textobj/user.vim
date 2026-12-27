@@ -41,8 +41,10 @@ endfunction
 function! textobj#user#select(pattern, flags, previous_mode)
   let ORIG_POS = s:gpos_to_spos(getpos('.'))
 
+  " Find both ends from the original cursor: searching back from a newline
+  " endpoint can pick the start of the preceding match.
+  let pfh = searchpos(a:pattern, 'cnW')
   let pft = searchpos(a:pattern, 'ceW')
-  let pfh = searchpos(a:pattern, 'bcW')
   call cursor(ORIG_POS)
   let pbh = searchpos(a:pattern, 'bcW')
   let pbt = searchpos(a:pattern, 'ceW')

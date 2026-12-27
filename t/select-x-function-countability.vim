@@ -9,6 +9,13 @@ call textobj#user#plugin('nthline', {
 \   }
 \ })
 
+call textobj#user#plugin('cursorline', {
+\   '-': {
+\     'select': '[sc]',
+\     'select-function': 'SelectCursorLine',
+\   }
+\ })
+
 function! SelectNthLine()
   execute 'normal!' v:count1.'gg'
   normal! 0
@@ -16,6 +23,11 @@ function! SelectNthLine()
   normal! $
   let e = getpos('.')
   return ['V', b, e]
+endfunction
+
+function! SelectCursorLine()
+  let lnum = line('.')
+  return ['V', [0, lnum, 1, 0], [0, lnum, col('$') - 1, 0]]
 endfunction
 
 describe 'textobj-user'
@@ -67,6 +79,21 @@ describe 'textobj-user'
 
   after
     close!
+  end
+
+  it 'selects the line at the active end of a Visual selection'
+    normal V2j
+    normal [sc]y
+    Expect getreg('"', 1, 1) ==# ['333']
+
+    normal 4GV2k
+    normal [sc]y
+    Expect getreg('"', 1, 1) ==# ['22']
+  end
+
+  it 'selects the line at the cursor in Operator-pending mode'
+    normal 3Gy[sc]
+    Expect getreg('"', 1, 1) ==# ['333']
   end
 
   describe 'select-function'
